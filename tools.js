@@ -9,12 +9,13 @@ var css='.tk{max-width:900px;margin:0 auto;padding:12px 12px 90px}.tk h1{font-si
 +'.tk .chip{display:inline-block;background:var(--soft);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:13px;margin:2px 4px 2px 0;font-weight:700}.tk .chip.no{background:var(--gatebg);color:var(--gate)}.tk .chip.ok{background:#e4f5ec;color:var(--ok)}'
 +'.tk .big{font-size:34px;font-weight:700;color:var(--navy);line-height:1}.tk .row{display:grid;grid-template-columns:1fr;gap:8px}.tk .tmr{font-size:26px;font-weight:700;color:var(--navy)}.tk .tmr.low{color:var(--err)}'
 +'.tk .qq{font-size:18px;font-weight:700;color:var(--navy);margin:6px 0}.tk .ans{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:10px;margin:8px 0}.tk .muted{color:var(--muted);font-size:14px}.tk .warn{border-left:5px solid var(--nav);background:var(--navbg);padding:8px 12px;border-radius:8px;font-size:14px;margin:8px 0}'
++'.tk label{display:block;font-weight:700;color:var(--navy);margin:8px 0 4px}.tk input[type=file]{display:block;width:100%;max-width:100%;padding:8px 0;font:inherit;color:var(--ink)}.tk .row>div{min-width:0}'
 +'@media (min-width:601px){.tk .row{grid-template-columns:1fr 1fr}.tk h1{font-size:26px}}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var cur=0;
 window.tkRender=function(root){
   var M=window.TKM.filter(function(m){return !m.show||m.show()});if(cur>=M.length)cur=0;if(window.tkGo){for(var q=0;q<M.length;q++)if(M[q].id===window.tkGo.id)cur=q;window.tkDay=window.tkGo.day||0;window.tkGo=null}
-  var h='<div class="tk"><h1>Toolkit</h1><p class="sub">Your proof pack and certificate, your teach-back uploads, and practice tools for interviews and job search. Instructors also record gate sign-offs here.</p><div class="tkn" role="tablist">';
+  var h='<div class="tk"><h1>Toolkit</h1><p class="sub">Your proof pack and certificate, your teach-back uploads, and practice tools for interviews, data requests and job search. Instructors also record gate sign-offs here.</p><div class="tkn" role="tablist">';
   M.forEach(function(m,i){h+='<button type="button" role="tab" data-i="'+i+'" class="'+(i===cur?'on':'')+'">'+m.label+'</button>'});
   h+='</div><div id="tkbody">'+M[cur].html()+'</div></div>';
   root.innerHTML=h;
