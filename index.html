@@ -176,6 +176,8 @@ table.t{display:block;max-width:100%;overflow-x:auto}
 <script src="landing.js"></script>
 <script src="tools.js"></script>
 <script src="tk_pro.js"></script>
+<script src="guide.js"></script>
+<script src="roadmap.js"></script>
 <script src="admin.js"></script>
 <script>
 (function(){
@@ -222,7 +224,7 @@ function render(k){
     if(d.nav.length)h+=sec('nav','📍 Navigation today',d.nav.map(function(n){return '<div class="nv"><b>'+E(n[0])+'</b>'+R(n[1])+'</div>'}).join(''));
     if(d.proc.length){var st=get(k).steps,p='';d.proc.forEach(function(x,i){if(x.k==='step')p+='<div class="step'+(st[x.n]?' done':'')+'" data-n="'+x.n+'"><input type="checkbox" '+(st[x.n]?'checked':'')+' aria-label="Step '+x.n+' done"><div class="t"><span class="n">Step '+x.n+'</span>'+R(x.t)+'</div><button class="q" type="button" aria-label="Add a note about step '+x.n+'">✎</button></div>';else p+='<p>'+R(x.t)+'</p>'});h+=sec('','Procedure',p)}
     h+=sec('','Verification',P(d.ver));
-    h+=sec('','Assessment',P(d.ass));
+    h+=sec('',d.ah||'Assessment',d.ah?mix(d.ass):P(d.ass));
     if(d.quiz.length)h+=sec('','Quiz — test yourself',d.quiz.map(function(q,i){return '<div class="qa"><p class="qq">Q'+(i+1)+'. '+R(q.q)+'</p><details><summary>Show the answer</summary><p>'+R(q.a)+'</p></details></div>'}).join(''));
     var IQ=window.D30Q&&window.D30Q[k];
     if(IQ&&IQ.length)h+=sec('','🎤 Interview practice — consolidate today',"<p class=\"iqi\">Questions an interviewer could ask about today's topic. Say your answer aloud first, then open the model answer and compare. <b>Often asked</b> = a theme that appears in published real-interview question lists. <b>Scenario</b> = written for this day.</p>"+IQ.map(function(q,i){return '<div class="qa"><p class="qq">Q'+(i+1)+'. '+R(q.q)+'<span class="tg">'+(q.t==='R'?'Often asked':'Scenario')+'</span></p><details><summary>Show a model answer</summary><p>'+R(q.a)+'</p></details></div>'}).join(''));
@@ -316,12 +318,13 @@ $('bk').onclick=function(){wantSign=false;applyView()};
 $('ov').onclick=function(){OV=!OV;TK=false;AD=false;HP=false;applyView()};
 $('sib').onclick=function(){wantSign=true;applyView()};
 
+$('hlpb').onclick=function(){HP=!HP;OV=false;TK=false;AD=false;applyView()};
 $('admb').onclick=function(){AD=!AD;OV=false;TK=false;HP=false;applyView()};
 $('tkb').onclick=function(){TK=!TK;OV=false;AD=false;HP=false;applyView()};
 async function state(){
   var s=await sb.auth.getSession(),ses=s.data&&s.data.session;
   hasSes=!!ses;if(ses){try{if(!sessionStorage.getItem('sox_seen'))OV=true;sessionStorage.setItem('sox_seen','1')}catch(e){}}applyView();
-  ['bd','fm','fp','so','ov','tkb'].forEach(function(i){$(i).classList.toggle('hide',!ses)});$('lib').style.display=ses?'inline-block':'none';
+  ['bd','fm','fp','so','ov','tkb','hlpb'].forEach(function(i){$(i).classList.toggle('hide',!ses)});$('lib').style.display=ses?'inline-block':'none';
   if(!ses){uid=null;window.TKSTAFF=false;AD=false;HP=false;$('admb').classList.add('hide');return}
   uid=ses.user.id;window.D30USER={id:uid,email:String(ses.user.email||'').toLowerCase()};window.TKSTAFF=false;try{sb.rpc('sox_is_staff').then(function(r){window.TKSTAFF=!!(r&&r.data);$('admb').classList.toggle('hide',!window.TKSTAFF)},function(){})}catch(e){}if(window.tkPull)window.tkPull();await load();
   var k=parseInt((location.hash||'').slice(1),10);if(isNaN(k)||k<0||k>31){try{k=parseInt(localStorage.getItem(LK),10)}catch(e){}}
