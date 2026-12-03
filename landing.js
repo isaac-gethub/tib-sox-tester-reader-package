@@ -17,7 +17,18 @@ feats:[['\ud83d\udcc5','Twenty-five guided days','A numbered day with an objecti
 ['\u2705','Gates and sign-off','Your instructor reviews your work at the gates and records your sign-off. A certificate is issued after Day 25.'],
 ['\ud83d\udcc4','Proof pack','A printable page of your own progress and evidence to take into interviews.']],
 flow:[['Read','The guide and the objective.'],['Open','The day\u2019s files from the Library.'],['Do','The numbered steps on the practice data.'],['Prove','Evidence you can show.'],['Review','Your instructor signs off.']]};
-window.landLoad=function(sb,done){};
+window.landLoad=async function(sb,done){
+  try{var r=await sb.rpc('sox_landing_jobs');var rows=r&&r.data;
+    if(rows&&rows.length>=3){
+      function fd(x){try{return new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+      var seen='';rows.forEach(function(x){if(x.seen&&x.seen>seen)seen=x.seen});
+      window.D30LIVE={asOf:seen?fd(seen):window.D30L.asOf,jobs:rows.slice(0,6).map(function(x){
+        var sk=(x.skills||[]);
+        return {t:x.title,c:(x.country?x.country+' \u00b7 ':'')+x.advertiser,l:x.location||'',m:'Found on '+(x.source_site||'a job site'),p:x.posted_date?'Posted '+fd(x.posted_date):'Seen '+fd(x.seen),u:x.source_url,
+          s:sk.length?'The advert mentions: '+sk.join(', ')+'. Compare these with the skills table below to see which days train them.':'Open the posting to read the full requirements.',k:sk.slice(0,4)}})};
+      if(done)done()}
+  }catch(e){}
+};
 window.landHtml=function(){
 var L=window.D30L,D=window.D30||{days:[]};
 function E(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -25,6 +36,9 @@ var steps=0;D.days.forEach(function(d){(d.proc||[]).forEach(function(x){if(x.k==
 var h='<div class="land">';
 h+='<header class="hero"><div class="eyebrow">TIB Systems LLC \u00b7 SOX and ITGC testing</div><h1>Twenty-five days to work as a SOX tester. Evidence you can show in the interview.</h1><p class="lead">SOX and ITGC tester roles ask for the same daily skills: test access, change and operations controls, handle data properly, write workpapers an auditor accepts and explain a finding. This course trains them on two real-style client cases.</p><div class="ctas"><button type="button" class="btn" data-land="signin">'+(window.D30HASSES?'Continue my course':'Sign in and start Day 1')+'</button></div></header>';
 h+='<div class="stats"><div><b>25</b><span>days</span></div><div><b>'+steps+'</b><span>guided steps</span></div><div><b>30</b><span>labs on two cases</span></div><div><b>85</b><span>documents in the library</span></div></div>';
+if(window.D30LIVE){var LV=window.D30LIVE;h+='<section class="ls" id="jobs"><h2>What employers are hiring for right now</h2><p class="sub">Recent SOX, ITGC and controls-testing postings from our job-advert database. Latest capture: '+E(LV.asOf)+'. Each one lists skills this course teaches. Postings close, so follow the link for the current status.</p><div class="jobs">';
+LV.jobs.forEach(function(j){h+='<article class="jb"><div class="jc">'+E(j.c)+'</div><h3>'+E(j.t)+'</h3><div class="jm">'+E(j.l)+' \u00b7 '+E(j.m)+'</div><p>'+E(j.s)+'</p><div class="kk">'+j.k.map(function(x){return '<span>'+E(x)+'</span>'}).join('')+'</div><div class="jf"><span>'+E(j.p)+'</span><a href="'+E(j.u)+'" target="_blank" rel="noopener noreferrer">View posting \u203a</a></div></article>'});
+h+='</div></section>'}
 h+='<section class="ls"><h2>The skills testers are hired for, and where this course trains them</h2><p class="sub">Each row is a skill that SOX and ITGC tester roles ask for. The right column shows the days where you practise it.</p><div class="mt"><div class="mr mh"><span>Skill</span><span>Course days</span></div>';
 L.map.forEach(function(r){h+='<div class="mr"><span>'+E(r[0])+'</span><span class="dy">Day '+E(r[1])+'</span></div>'});
 h+='</div><p class="honest">'+E(L.gaps)+'</p></section>';
