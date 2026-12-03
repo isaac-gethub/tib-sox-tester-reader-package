@@ -142,8 +142,9 @@ table.t{display:block;max-width:100%;overflow-x:auto}
 <div class="top"><div class="ttl"><small>TIB Systems LLC · SOX Tester</small><b>SOX Tester Reader Package</b></div>
 <button class="tb hide" id="sib" type="button">Sign in</button>
 <button class="tb hide" id="tkb" type="button">Toolkit</button>
+<button class="tb hide" id="tbb" type="button">Teach-backs</button>
 <button class="tb hide" id="hlpb" type="button">Help</button>
-<a class="tb" id="lib" href="https://tib-sox-tester-crash-course.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;line-height:1.4">Library</a>
+<a class="tb" id="lib" href="https://tib-sox-tester-crash-course.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;align-items:center;line-height:1">Library</a>
 <button class="tb hide" id="admb" type="button">Admin</button>
 <button class="tb hide" id="ov" type="button">About</button>
 <button class="tb hide" id="bd" type="button" aria-label="Open the day list">Days</button>
@@ -231,6 +232,7 @@ function render(k){
     if(d.quiz.length)h+=sec('','Quiz — test yourself',d.quiz.map(function(q,i){return '<div class="qa"><p class="qq">Q'+(i+1)+'. '+R(q.q)+'</p><details><summary>Show the answer</summary><p>'+R(q.a)+'</p></details></div>'}).join(''));
     var IQ=window.D30Q&&window.D30Q[k];
     if(IQ&&IQ.length)h+=sec('','🎤 Interview practice — consolidate today',"<p class=\"iqi\">Questions an interviewer could ask about today's topic. Say your answer aloud first, then open the model answer and compare. <b>Often asked</b> = a theme that appears in published real-interview question lists. <b>Scenario</b> = written for this day.</p>"+IQ.map(function(q,i){return '<div class="qa"><p class="qq">Q'+(i+1)+'. '+R(q.q)+'<span class="tg">'+(q.t==='R'?'Often asked':'Scenario')+'</span></p><details><summary>Show a model answer</summary><p>'+R(q.a)+'</p></details></div>'}).join(''));
+    h+='<div class="done-row"><button id="tbgo" type="button" style="border-color:var(--blue);color:var(--blue)">🎙 Upload a teach-back for this day</button></div>';
     h+='<div class="done-row"><button id="dc" type="button" class="'+(get(k).done?'on':'')+'">'+(get(k).done?'✔ Day complete (tap to undo)':'Mark this day complete')+'</button></div>';
     prev=k>1?k-1:0;next=k<25?k+1:31;
   }
@@ -242,6 +244,7 @@ function render(k){
   window.scrollTo(0,0);try{localStorage.setItem(LK,String(k))}catch(e){}
   if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);
   say('');drawNav();
+  if($('tbgo'))$('tbgo').onclick=function(){window.tkGo={id:'teach',day:k};TK=true;OV=false;AD=false;HP=false;applyView()};
   a.querySelectorAll('.step').forEach(function(el){var n=el.getAttribute('data-n');
     el.querySelector('input').onchange=function(){get(k).steps[n]=this.checked;el.classList.toggle('done',this.checked);touch(k)};
     el.querySelector('.q').onclick=function(){var ta=$('ta');ta.value=(ta.value&&!/\n$/.test(ta.value)?ta.value+'\n':ta.value)+'Step '+n+': ';get(k).note=ta.value;touch(k);focusNotes(ta)}});
@@ -324,10 +327,11 @@ $('sib').onclick=function(){wantSign=true;applyView()};
 $('hlpb').onclick=function(){HP=!HP;OV=false;TK=false;AD=false;applyView()};
 $('admb').onclick=function(){AD=!AD;OV=false;TK=false;HP=false;applyView()};
 $('tkb').onclick=function(){TK=!TK;OV=false;AD=false;HP=false;applyView()};
+$('tbb').onclick=function(){var n=parseInt((location.hash||'').slice(1),10);window.tkGo={id:'teach',day:(n>=1&&n<=25)?n:0};TK=true;OV=false;AD=false;HP=false;applyView()};
 async function state(){
   var s=await sb.auth.getSession(),ses=s.data&&s.data.session;
   hasSes=!!ses;if(ses){try{if(!sessionStorage.getItem('sox_seen'))OV=true;sessionStorage.setItem('sox_seen','1')}catch(e){}}applyView();
-  ['bd','fm','fp','so','ov','tkb','hlpb'].forEach(function(i){$(i).classList.toggle('hide',!ses)});$('lib').style.display=ses?'inline-block':'none';
+  ['bd','fm','fp','so','ov','tkb','tbb','hlpb'].forEach(function(i){$(i).classList.toggle('hide',!ses)});$('lib').style.display=ses?'inline-flex':'none';
   if(!ses){uid=null;window.TKSTAFF=false;AD=false;HP=false;$('admb').classList.add('hide');return}
   uid=ses.user.id;window.D30USER={id:uid,email:String(ses.user.email||'').toLowerCase()};window.TKSTAFF=false;try{sb.rpc('sox_is_staff').then(function(r){window.TKSTAFF=!!(r&&r.data);$('admb').classList.toggle('hide',!window.TKSTAFF)},function(){})}catch(e){}if(window.tkPull)window.tkPull();await load();
   var k=parseInt((location.hash||'').slice(1),10);if(isNaN(k)||k<0||k>31){try{k=parseInt(localStorage.getItem(LK),10)}catch(e){}}

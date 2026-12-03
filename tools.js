@@ -13,8 +13,8 @@ var css='.tk{max-width:900px;margin:0 auto;padding:12px 12px 90px}.tk h1{font-si
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var cur=0;
 window.tkRender=function(root){
-  var M=window.TKM.filter(function(m){return !m.show||m.show()});if(cur>=M.length)cur=0;
-  var h='<div class="tk"><h1>Toolkit</h1><p class="sub">Your proof pack and certificate. Instructors also record gate sign-offs here.</p><div class="tkn" role="tablist">';
+  var M=window.TKM.filter(function(m){return !m.show||m.show()});if(cur>=M.length)cur=0;if(window.tkGo){for(var q=0;q<M.length;q++)if(M[q].id===window.tkGo.id)cur=q;window.tkDay=window.tkGo.day||0;window.tkGo=null}
+  var h='<div class="tk"><h1>Toolkit</h1><p class="sub">Your proof pack and certificate, your teach-back uploads, and practice tools for interviews and job search. Instructors also record gate sign-offs here.</p><div class="tkn" role="tablist">';
   M.forEach(function(m,i){h+='<button type="button" role="tab" data-i="'+i+'" class="'+(i===cur?'on':'')+'">'+m.label+'</button>'});
   h+='</div><div id="tkbody">'+M[cur].html()+'</div></div>';
   root.innerHTML=h;
