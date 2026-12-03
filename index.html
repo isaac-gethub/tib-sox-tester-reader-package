@@ -143,7 +143,7 @@ table.t{display:block;max-width:100%;overflow-x:auto}
 <button class="tb hide" id="sib" type="button">Sign in</button>
 <button class="tb hide" id="tkb" type="button">Toolkit</button>
 <button class="tb hide" id="hlpb" type="button">Help</button>
-<a class="tb" id="lib" href="https://tib-sox-tester-crash-course.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none">Library</a>
+<a class="tb" id="lib" href="https://tib-sox-tester-crash-course.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:none;line-height:1.4">Library</a>
 <button class="tb hide" id="admb" type="button">Admin</button>
 <button class="tb hide" id="ov" type="button">About</button>
 <button class="tb hide" id="bd" type="button" aria-label="Open the day list">Days</button>
@@ -174,6 +174,8 @@ table.t{display:block;max-width:100%;overflow-x:auto}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="days.js"></script>
 <script src="landing.js"></script>
+<script src="tools.js"></script>
+<script src="tk_pro.js"></script>
 <script src="admin.js"></script>
 <script>
 (function(){
@@ -200,7 +202,7 @@ function render(k){
     h+='<div class="dh"><div class="k">Start here</div><h1>How to use this course and the safety rules</h1></div>';
     h+=preBlock(0,'Background notes — what this tutorial is, why the rules exist and how to use it');
     h+=sec('','Tools at a glance',mix(D.front.systems));
-    h+=sec('','How to use this tutorial',mix(D.front.how.slice(1)));
+    h+=sec('','How to use this course',mix(D.front.how.slice(1)));
     h+=sec('gate','Safety rules — non-negotiable',mix(D.front.safety.slice(1)));
     h+=sec('','Before Day 1',mix(D.front.landscape.slice(1)));
     prev=null;next=1;
@@ -319,7 +321,7 @@ $('tkb').onclick=function(){TK=!TK;OV=false;AD=false;HP=false;applyView()};
 async function state(){
   var s=await sb.auth.getSession(),ses=s.data&&s.data.session;
   hasSes=!!ses;if(ses){try{if(!sessionStorage.getItem('sox_seen'))OV=true;sessionStorage.setItem('sox_seen','1')}catch(e){}}applyView();
-  ['bd','fm','fp','so','ov'].forEach(function(i){$(i).classList.toggle('hide',!ses)});$('lib').style.display=ses?'inline-block':'none';
+  ['bd','fm','fp','so','ov','tkb'].forEach(function(i){$(i).classList.toggle('hide',!ses)});$('lib').style.display=ses?'inline-block':'none';
   if(!ses){uid=null;window.TKSTAFF=false;AD=false;HP=false;$('admb').classList.add('hide');return}
   uid=ses.user.id;window.D30USER={id:uid,email:String(ses.user.email||'').toLowerCase()};window.TKSTAFF=false;try{sb.rpc('sox_is_staff').then(function(r){window.TKSTAFF=!!(r&&r.data);$('admb').classList.toggle('hide',!window.TKSTAFF)},function(){})}catch(e){}if(window.tkPull)window.tkPull();await load();
   var k=parseInt((location.hash||'').slice(1),10);if(isNaN(k)||k<0||k>31){try{k=parseInt(localStorage.getItem(LK),10)}catch(e){}}
