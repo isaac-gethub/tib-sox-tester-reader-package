@@ -1,7 +1,7 @@
 (function(){
 var C='SOX',BK='sox-admin-docs',ADMFN='sox_is_admin',STAFFFN='sox_is_staff',LB='sox-crash-course';
-var SECS=[['APP','App User Guides','For trainees. How each app works. Read them in number order.'],['OFF','Offline Course Books','For trainees learning without the apps. Staff download these and hand them over in number order.'],['INS','Instructor and Admin Guides','For instructors and administrators only.'],['CAS','Case Files and Templates','For staff. Excel and Word data files for the PRQ-01 case and the practice files, plus the staff answer key. Staff download these and hand them over in number order. Never give the answer key to trainees.']];
-var RX=/^(SEC|SOX)-(APP|OFF|INS|CAS)-(\d+)-of-(\d+)_(.+)\.(docx|xlsx)$/i;
+var SECS=[['APP','App User Guides','For trainees. How each app works. Read them in number order.'],['OFF','Offline Course Books','For trainees learning without the apps. Staff download these and hand them over in number order.'],['INS','Instructor and Admin Guides','For instructors and administrators only.'],['CAS','Case Files and Templates','For staff. Excel and Word data files for the PRQ-01 case and the practice files, plus the staff answer key. Staff download these and hand them over in number order. Never give the answer key to trainees.'],['PRC','Practice Files','For staff. The practice files for each course day, for trainees learning without the apps, plus staff answer keys (the last files in the list). Hand them over in number order. Never give an answer key to trainees.']];
+var RX=/^(SEC|SOX)-(APP|OFF|INS|CAS|PRC)-(\d+)-of-(\d+)_(.+)\.(docx|xlsx|csv|txt)$/i;
 var DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sbc(){return window.D30SB||window.sb||null}
@@ -22,7 +22,7 @@ window.admRender=async function(el,note){
   if(r.error){h+='<p>The documents could not be loaded: '+E(r.error.message)+'</p>'}
   else{
     var all=(r.data||[]).filter(function(f){return f.name&&f.name.charAt(0)!=='.'}),old=[];
-    var G={APP:[],OFF:[],INS:[],CAS:[]};
+    var G={APP:[],OFF:[],INS:[],CAS:[],PRC:[]};
     all.forEach(function(f){var m=RX.exec(f.name);if(m&&m[1]===C)G[m[2]].push({f:f.name,n:+m[3],of:+m[4],t:m[5].replace(/_/g,' ')});else old.push(f.name)});
     SECS.forEach(function(S){if(S[0]!=='APP'&&!staff)return;var L=G[S[0]].sort(function(a,b){return a.n-b.n});
       h+='<h3>'+E(S[1])+'</h3><p class="muted">'+E(S[2])+'</p>';
@@ -30,10 +30,10 @@ window.admRender=async function(el,note){
       L.forEach(function(d){h+=row(d.f,d.n+' of '+d.of+'  ·  '+d.t,d.f,admin)});
       if(staff){var of=L[L.length-1].of,miss=[];for(var i=1;i<=of;i++){if(!L.some(function(d){return d.n===i}))miss.push(i)}
         if(miss.length)h+='<p class="warn">Missing from this section: number '+miss.join(', ')+' of '+of+'.</p>'}});
-    if(staff&&old.length){h+='<h3 style="background:#8a3226">Old files</h3><p class="muted">These files do not follow the naming rule and are not shown to trainees. Remove each one once its renamed copy is loaded.</p>';old.forEach(function(n){h+=row(n,n.replace(/_/g,' ').replace(/\.(docx|pptx|xlsx)$/i,''),n,admin)})}
+    if(staff&&old.length){h+='<h3 style="background:#8a3226">Old files</h3><p class="muted">These files do not follow the naming rule and are not shown to trainees. Remove each one once its renamed copy is loaded.</p>';old.forEach(function(n){h+=row(n,n.replace(/_/g,' ').replace(/\.(docx|pptx|xlsx|csv|txt)$/i,''),n,admin)})}
   }
   h+='<p id="admmsg" class="muted"></p>';
-  if(admin)h+='<div id="admup"><b>Upload documents</b><p class="muted">Select one file or many. The file name decides the section and the order, for example '+C+'-OFF-3-of-8_Course_Book.docx. Only '+C+' files are accepted here. A file with the same name replaces the one already loaded.'+(LB?' A file named exactly like a Course Library document replaces that document in the Library.':'')+'</p><div class="ar"><input type="file" id="admf" accept=".docx,.xlsx" multiple><button class="sm" id="admgo" type="button">Upload</button></div></div>';
+  if(admin)h+='<div id="admup"><b>Upload documents</b><p class="muted">Select one file or many. The file name decides the section and the order, for example '+C+'-OFF-3-of-8_Course_Book.docx. Only '+C+' files are accepted here. A file with the same name replaces the one already loaded.'+(LB?' A file named exactly like a Course Library document replaces that document in the Library.':'')+'</p><div class="ar"><input type="file" id="admf" accept=".docx,.xlsx,.csv,.txt" multiple><button class="sm" id="admgo" type="button">Upload</button></div></div>';
   h+='</div>';el.innerHTML=h;
   var msg=el.querySelector('#admmsg');if(note)msg.innerHTML=note;
   el.querySelectorAll('[data-dl]').forEach(function(b){b.onclick=async function(){
@@ -55,8 +55,8 @@ window.admRender=async function(el,note){
       if(m&&m[1]===C)dest=BK;
       else if(m){bad.push(nm+' (this is a '+m[1]+' file; load it in the other Reader)');continue}
       else if(LB&&/\.docx$/i.test(nm)){try{var q=await sb.storage.from(LB).list('',{limit:20,search:nm});if((q.data||[]).some(function(x){return x.name===nm}))dest=LB}catch(e){}}
-      if(!dest){bad.push(nm+' (the name does not follow the rule '+C+'-APP, '+C+'-OFF, '+C+'-INS or '+C+'-CAS, then n-of-N, ending .docx or .xlsx)');continue}
-      var u=await sb.storage.from(dest).upload(nm,f,{upsert:true,contentType:(/\.xlsx$/i.test(nm)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':DOCX)});
+      if(!dest){bad.push(nm+' (the name does not follow the rule '+C+'-APP, '+C+'-OFF, '+C+'-INS, '+C+'-CAS or '+C+'-PRC, then n-of-N, ending .docx, .xlsx, .csv or .txt)');continue}
+      var u=await sb.storage.from(dest).upload(nm,f,{upsert:true,contentType:(/\.xlsx$/i.test(nm)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.csv$/i.test(nm)?'text/csv':/\.txt$/i.test(nm)?'text/plain':DOCX)});
       if(u.error)bad.push(nm+' ('+u.error.message+')');else ok.push(nm+(dest===LB?' (Course Library)':''))}
     go.disabled=false;
     var t='<b>Loaded '+ok.length+' of '+fs.length+'.</b>';if(bad.length)t+=' <span class="warn">Refused '+bad.length+':</span><br>'+bad.map(E).join('<br>');
