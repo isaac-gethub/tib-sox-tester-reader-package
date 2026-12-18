@@ -173,7 +173,7 @@ table.t{display:block;max-width:100%;overflow-x:auto}
 <div id="dm" role="dialog" aria-modal="true" aria-label="Day list"><div class="box" id="dbx"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="days.js"></script>
+<script src="days.js"></script><script src="storylinks.js"></script>
 <script src="prereq.js"></script>
 <script src="iq.js"></script>
 <script src="landing.js"></script>
@@ -223,7 +223,7 @@ function render(k){
     prev=25;next=null;
   }else{
     d=DAYS[k-1];
-    h+='<div class="dh"><div class="k">Day '+d.n+' · '+E(d.wd)+'</div><h1>'+E(d.title)+'</h1></div>';
+    h+='<div class="dh"><div class="k">Day '+d.n+' · '+E(d.wd)+'</div><h1>'+E(d.title)+'</h1></div>';h+=(window.stl?window.stl('sox',k):'');
     var PR=window.D30P&&window.D30P[k];
     if(PR)h+='<div class="pre"><button type="button" id="pr" aria-expanded="false">📘 Day prerequisite notes — what, why and how we know it worked <span id="pa">Show ▾</span></button><div class="pb hide" id="pbd">'+preHtml(PR)+'</div></div>';
     h+=sec('','Objective',P(d.obj));
