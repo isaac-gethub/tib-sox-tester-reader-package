@@ -35,6 +35,12 @@ var css=''
 +'.fo-chips button.gate{background:var(--navbg);color:var(--nav);border-color:var(--nav)}'
 +'.fo-panel{margin:0 0 14px}.fo-panel .fo-x{display:block}'
 +'.fo-panel .pre>button{display:none}.fo-panel .pb.hide{display:block!important}.fo-panel .pb{border-top:2px solid var(--blue);border-radius:12px;margin-top:0}'
++'.fo-pre{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}'
++'.fo-pre button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:16px;width:100%}'
++'.fo-pre button b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}'
++'.fo-pre button.seen b{background:var(--ok)}.fo-pre button.seen b:before{content:"\\2713"}.fo-pre button.seen b i{display:none}.fo-pre b i{font-style:normal}'
++'.fo-pre button.on{border-color:var(--blue);background:var(--soft)}'
++'.fo-pre span{display:block;font-weight:700}.fo-pre small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:2px}'
 +'.fo-store{display:none}'
 +'.fo-end{text-align:center}.fo-end .big{font-size:34px;color:var(--ok)}'
 +'@media (max-width:600px){.fo-card{padding:18px 14px}.fo-card .step .t{font-size:1.18em}}';
@@ -120,11 +126,15 @@ function focusify(){
   var n=steps.length,idx=0;
   for(i=0;i<n;i++){var cb=steps[i].querySelector('input');if(cb&&cb.checked)idx=i+1}
   if(idx>n)idx=n;
-  var openG=null;
+  var openG=null,seen={},act=fo.querySelector('.fo-act');
+  var PRE=[['Safety','Read this first, before you touch anything'],['Goal','What you should have done by the end of today'],['Background','The idea behind today, in plain words'],['Where to click','The documents and screens you will use'],['Story','Optional: a real case to read']];
+  var pre=PRE.filter(function(p){return groups[p[0]]});
+  var ready=idx>0||!pre.length;
   function setPanel(g){
     [].slice.call(panel.querySelectorAll(':scope > .fo-nodes > *')).forEach(function(x){store.appendChild(x)});
     panel.innerHTML='';openG=g;
-    [].slice.call(chips.children).forEach(function(c){c.classList.toggle('on',c.getAttribute('data-g')===g)});
+    if(g)seen[g]=1;
+    [].slice.call(fo.querySelectorAll('.fo-chips button,.fo-pre button')).forEach(function(c){var m=c.getAttribute('data-g');c.classList.toggle('on',m===g);if(seen[m]&&c.parentNode.className==='fo-pre')c.classList.add('seen')});
     if(!g)return;
     var w=document.createElement('div');w.className='fo-nodes';
     var cl=document.createElement('button');cl.type='button';cl.className='fo-x';cl.textContent='Close ×';cl.onclick=function(){setPanel(null)};
@@ -135,6 +145,19 @@ function focusify(){
   function show(){
     [].slice.call(card.children).forEach(function(c){if(c.classList.contains('step'))procSec.appendChild(c);else if(c.tagName==='P')procSec.appendChild(c)});
     card.innerHTML='';
+    if(!ready){
+      bar.style.width='0%';no.textContent='GET READY, BEFORE STEP 1';
+      var gh=document.createElement('h2');gh.textContent='Before you start';card.appendChild(gh);
+      var gp=document.createElement('p');gp.textContent='Tap the buttons below in this order. Read each one, close it, then tap the next. When you have been through them, press the blue button to start step 1.';card.appendChild(gp);
+      var lst=document.createElement('div');lst.className='fo-pre';
+      pre.forEach(function(p,k){var b=document.createElement('button');b.type='button';b.setAttribute('data-g',p[0]);if(seen[p[0]])b.className='seen';
+        b.innerHTML='<b><i>'+(p[0]==='Story'?'+':(k+1))+'</i></b><div><span>'+p[0]+'</span><small>'+p[1]+'</small></div>';
+        b.onclick=function(){setPanel(openG===p[0]?null:p[0])};lst.appendChild(b)});
+      card.appendChild(lst);
+      go.style.display='';go.textContent='Ready, start step 1';bk.disabled=true;
+      chips.style.display='none';fo.insertBefore(panel,act);
+      return}
+    chips.style.display='';fo.insertBefore(panel,store);
     bar.style.width=Math.round(100*idx/n)+'%';
     if(idx>=n){
       no.textContent='All '+n+' steps done';
@@ -149,11 +172,10 @@ function focusify(){
       go.style.display='';no.textContent='STEP '+(idx+1)+' OF '+n;
       leads[idx].forEach(function(p){card.appendChild(p)});card.appendChild(steps[idx]);
       go.textContent=idx===n-1?'Done, finish':'Done, next step'}
-    bk.disabled=idx===0;
-    if(idx===0&&groups['Safety']&&!openG)setPanel('Safety');
-    else if(idx>0&&openG==='Safety')setPanel(null)}
-  go.onclick=function(){var cb=steps[idx].querySelector('input');if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}idx++;show();window.scrollTo(0,0)};
-  bk.onclick=function(){if(idx>0){idx--;show();window.scrollTo(0,0)}};
+    bk.disabled=idx===0&&!pre.length;
+    if(idx>0&&openG==='Safety')setPanel(null)}
+  go.onclick=function(){if(!ready){ready=true;setPanel(null);show();window.scrollTo(0,0);return}var cb=steps[idx].querySelector('input');if(cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}idx++;show();window.scrollTo(0,0)};
+  bk.onclick=function(){if(idx>0){idx--;show();window.scrollTo(0,0)}else if(pre.length){ready=false;setPanel(null);show();window.scrollTo(0,0)}};
   show();
   setTimeout(function(){busy=false},0);
 }
