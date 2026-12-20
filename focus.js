@@ -41,6 +41,7 @@ var css=''
 +'.fo-pre button.seen b{background:var(--ok)}.fo-pre button.seen b:before{content:"\\2713"}.fo-pre button.seen b i{display:none}.fo-pre b i{font-style:normal}'
 +'.fo-pre button.on{border-color:var(--blue);background:var(--soft)}'
 +'.fo-pre span{display:block;font-weight:700}.fo-pre small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:2px}'
++'#fo-backbar{display:none;position:sticky;z-index:40;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--line)}#fo-backbar button{display:block;width:100%;max-width:720px;margin:0 auto;padding:13px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;font-size:16px}'
 +'.fo-store{display:none}'
 +'.fo-end{text-align:center}.fo-end .big{font-size:34px;color:var(--ok)}'
 +'@media (max-width:600px){.fo-card{padding:18px 14px}.fo-card .step .t{font-size:1.18em}}';
@@ -60,7 +61,7 @@ function buildMenu(){
   [].slice.call(top.querySelectorAll('.tb')).forEach(function(b){
     if(b===mb||b.id==='sib'||b.classList.contains('hide')||b.style.display==='none')return;
     if(b.id==='fm'||b.id==='fp'||b.id==='so')return;
-    items.push([b.id||'x',NAMES[b.id]||b.textContent.trim(),b])});
+    items.push([b.id||'x',/^Back/.test(b.textContent.trim())?'‹ Back to the day tasks':(NAMES[b.id]||b.textContent.trim()),b])});
   items.push(['whole',whole()?'Show one step at a time':'Show the whole day']);
   items.push(['fm','Smaller text']);items.push(['fp','Larger text']);
   items.push(['so','Sign out']);
@@ -75,6 +76,13 @@ function buildMenu(){
     menu.appendChild(b)})}
 mb.onclick=function(e){e.stopPropagation();if(menu.classList.toggle('open'))buildMenu()};
 document.addEventListener('click',function(e){if(!menu.contains(e.target)&&e.target!==mb)menu.classList.remove('open')});
+/* ---------- back bar: shown whenever Toolkit, Help, Library, Documents or About is open ---------- */
+var BK=['tkb','hlpb','admb','ov'],bar=document.createElement('div');
+bar.id='fo-backbar';bar.innerHTML='<button type="button">‹ Back to the day tasks</button>';top.parentNode.insertBefore(bar,top.nextSibling);
+function backState(){var act=null;BK.forEach(function(i){var b=$(i);if(b&&b.textContent.trim()==='Back to course')act=b});bar._b=act;bar.style.display=act?'block':'none';bar.style.top=top.offsetHeight+'px'}
+bar.querySelector('button').onclick=function(){if(bar._b)bar._b.click();window.scrollTo(0,0)};
+BK.forEach(function(i){var b=$(i);if(b)new MutationObserver(backState).observe(b,{childList:true,characterData:true,subtree:true})});
+window.addEventListener('resize',backState);backState();
 /* ---------- notes drawer ---------- */
 var nts=$('nts');
 if(nts&&!nts.querySelector('.fo-x')){var x=document.createElement('button');x.type='button';x.className='fo-x';x.textContent='‹ Back to the step';x.onclick=closeNotes;nts.insertBefore(x,nts.firstChild)}
