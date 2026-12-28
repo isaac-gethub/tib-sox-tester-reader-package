@@ -1,4 +1,4 @@
-/* Landing page content for the SOX Tester course. */
+/* Landing page content for the SAP Controls 360 course. */
 window.D30L={asOf:'December 2026',demo:'',jobs:[],
 map:[
 ['Test access controls: provisioning, terminations, access reviews, Firefighter','12, 13, 19, 20'],

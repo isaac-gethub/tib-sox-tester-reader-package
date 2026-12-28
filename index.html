@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOX Tester Reader Package · TIB Systems</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAP Controls 360 Reader Package · TIB Systems</title>
 <style>
 :root{--bg:#f4f6f9;--panel:#fff;--ink:#1c2430;--muted:#5b6678;--line:#dfe4ec;--navy:#1f3864;--blue:#0b5cad;--soft:#e8f1fc;--err:#b42318;--ok:#157347;--gate:#7b241c;--gatebg:#fdf0ee;--nav:#b45309;--navbg:#fff6e8;--fs:16px}
 @media (prefers-color-scheme:dark){:root{--bg:#11151b;--panel:#191f27;--ink:#e6eaf0;--muted:#9aa4b5;--line:#2a3340;--navy:#8fbcf2;--blue:#5aa2ef;--soft:#1c2a3b;--err:#f97066;--ok:#4cc38a;--gate:#ff9b8f;--gatebg:#2b1a19;--nav:#f5b04c;--navbg:#2a2214}}
@@ -139,7 +139,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 14px 90px;font-size:13px;color:v
 @media (min-width:880px){.jobs{grid-template-columns:1fr 1fr}.feats{grid-template-columns:1fr 1fr}.land h1{font-size:36px}.mr{grid-template-columns:1fr 150px}}
 table.t{display:block;max-width:100%;overflow-x:auto}
 </style><link rel="stylesheet" href="illustrated.css"><style>.tib-il-public{display:inline-flex;align-items:center;padding:6px 10px;font:600 13px system-ui;background:#fff;color:#742742;border:1px solid #b78094;border-radius:6px;text-decoration:none;white-space:nowrap;margin:3px}.tib-il-open[hidden]{display:none!important}</style></head><body>
-<div class="top"><div class="ttl"><small>TIB Systems LLC · SOX Tester</small><b>SOX Tester Reader Package</b></div>
+<div class="top"><div class="ttl"><small>TIB Systems LLC · SAP Controls 360</small><b>SAP Controls 360 Reader Package</b></div>
 <button class="tb hide" id="sib" type="button">Sign in</button>
 <button class="tb hide" id="tkb" type="button">Toolkit</button>
 <button class="tb hide" id="tbb" type="button">Teach-backs</button>
@@ -306,7 +306,7 @@ $('dn').onclick=function(){
   var o='THIRTY DAYS IN THE TRENCHES — MY NOTES\n\n';
   for(var k=0;k<=31;k++){var s=S[k];if(!s||!(s.note&&s.note.trim())&&!s.done)continue;
     o+='=== '+(k===0?'Start here':k===31?'Reference':'Day '+k+' — '+DAYS[k-1].title)+(s.done?'  [complete]':'')+' ===\n'+(s.note||'')+'\n\n'}
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));a.download='My_Notes_SOX_Tester.txt';document.body.appendChild(a);a.click();a.remove()};
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/plain'}));a.download='My_Notes_SAP_Controls_360.txt';document.body.appendChild(a);a.click();a.remove()};
 /* ---------- auth + load ---------- */
 async function load(){
   try{S=JSON.parse(localStorage.getItem('sox_'+uid)||'{}')}catch(e){S={}}
@@ -351,5 +351,5 @@ state();
 })();
 </script>
 <script src="focus.js"></script>
-<script src="illustrated.js"></script><script>(function(){TIBIllustrated.attach({course:'sox',title:'SOX Tester in 25 Days',header:'.top',url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV',available:()=>!!window.D30USER&&!!window.D30HASSES,getAuth:async()=>{const r=await sb.auth.getSession();const s=r.data.session;if(!s)return null;return {id:s.user.id,token:s.access_token,staff:!!window.TKSTAFF}}})})();(function(){var a=document.createElement('a');a.href='illustrated-overview.html';a.textContent='Illustrated edition';a.className='tib-il-public';document.querySelector('.top').appendChild(a)})();</script>
+<script src="illustrated.js"></script><script>(function(){TIBIllustrated.attach({course:'sox',title:'SAP Controls 360 in 25 Days',header:'.top',url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV',available:()=>!!window.D30USER&&!!window.D30HASSES,getAuth:async()=>{const r=await sb.auth.getSession();const s=r.data.session;if(!s)return null;return {id:s.user.id,token:s.access_token,staff:!!window.TKSTAFF}}})})();(function(){var a=document.createElement('a');a.href='illustrated-overview.html';a.textContent='Illustrated edition';a.className='tib-il-public';document.querySelector('.top').appendChild(a)})();</script>
 </body></html>
