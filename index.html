@@ -245,6 +245,7 @@ function render(k){
   var title=k===0?'Start here':k===31?'Reference':'Day '+k+' of 25';
   $('cur').innerHTML=title+'<small>'+(k>=1&&k<=25?E(DAYS[k-1].wd+' · '+DAYS[k-1].title):k===0?'Read this first':'Appendices A to D')+'</small>';
   $('pv').disabled=prev===null;$('nx').disabled=next===null;
+  if(k>=1&&k<=25){var dh=a.querySelector('.dh');if(dh)dh.insertAdjacentHTML('beforeend','<a href="https://sox-tester-reader-package-watch-alo.vercel.app/?day='+k+'" style="display:inline-block;margin-top:8px;padding:7px 14px;border-radius:6px;background:#0b5cad;color:#fff;font-weight:700;text-decoration:none">&#9654; Watch this day</a>')}
   window.scrollTo(0,0);try{localStorage.setItem(LK,String(k))}catch(e){}
   if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);
   say('');drawNav();
@@ -352,4 +353,5 @@ state();
 </script>
 <script src="focus.js"></script>
 <script src="illustrated.js"></script><script>(function(){TIBIllustrated.attach({course:'sox',title:'SAP Controls 360 in 25 Days',header:'.top',url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV',available:()=>!!window.D30USER&&!!window.D30HASSES,getAuth:async()=>{const r=await sb.auth.getSession();const s=r.data.session;if(!s)return null;return {id:s.user.id,token:s.access_token,staff:!!window.TKSTAFF}}})})();(function(){var a=document.createElement('a');a.href='illustrated-overview.html';a.textContent='Illustrated edition';a.className='tib-il-public';document.querySelector('.top').appendChild(a)})();</script>
+<script src="apps_menu.js"></script>
 </body></html>
