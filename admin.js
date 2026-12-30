@@ -1,6 +1,6 @@
 (function(){
 var C='SOX',BK='sox-admin-docs',ADMFN='sox_is_admin',STAFFFN='sox_is_staff',LB='sox-crash-course';
-var SECS=[['APP','App User Guides','For trainees. How each app works. Read them in number order.'],['OFF','Offline Course Books','For trainees learning without the apps. Staff download these and hand them over in number order.'],['INS','Instructor and Admin Guides','For instructors and administrators only.'],['CAS','Case Files and Templates','For staff. Excel and Word data files for the PRQ-01 case and the practice files, plus the staff answer key. Staff download these and hand them over in number order. Never give the answer key to trainees.'],['PRC','Practice Files','For staff. The practice files for each course day, for trainees learning without the apps, plus staff answer keys (the last files in the list). Hand them over in number order. Never give an answer key to trainees.']];
+var SECS=[['APP','App User Guides','For trainees. How each app works. Read them in number order.'],['OFF','Offline Course Books','For trainees learning without the apps. Staff download these and hand them over in number order.'],['INS','Instructor and Admin Guides','For instructors and administrators only.'],['CAS','Case Files and Templates','For staff. Excel and Word data files for the PRQ-01 case and the practice files, plus the staff answer key. Staff download these and hand them over in number order. Never give the answer key to trainees.'],['PRC','Answer Keys','For staff only. Answer keys for the labs. The practice files are the labs in the Library. Never give a key to trainees.']];
 var RX=/^(SEC|SOX)-(APP|OFF|INS|CAS|PRC)-(\d+)-of-(\d+)_(.+)\.(docx|xlsx|csv|txt)$/i;
 var DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -21,14 +21,14 @@ window.admRender=async function(el,note){
   var h='<div class="adm"><h2>Documents</h2><p class="muted">Every course document is here, in three sections. The number on each document is the order to read it.</p>';
   if(r.error){h+='<p>The documents could not be loaded: '+E(r.error.message)+'</p>'}
   else{
-    var all=(r.data||[]).filter(function(f){return f.name&&f.name.charAt(0)!=='.'}),old=[];
+    var all=(r.data||[]).filter(function(f){return f.name&&f.name.charAt(0)!=='.'&&f.id&&!(/^SOX-PRC-/i.test(f.name)&&!/Instructor_Key/i.test(f.name))}),old=[];
     var G={APP:[],OFF:[],INS:[],CAS:[],PRC:[]};
     all.forEach(function(f){var m=RX.exec(f.name);if(m&&m[1]===C)G[m[2]].push({f:f.name,n:+m[3],of:+m[4],t:m[5].replace(/_/g,' ')});else old.push(f.name)});
     SECS.forEach(function(S){if(S[0]!=='APP'&&!staff)return;var L=G[S[0]].sort(function(a,b){return a.n-b.n});
       h+='<h3>'+E(S[1])+'</h3><p class="muted">'+E(S[2])+'</p>';
       if(!L.length){h+='<p>No documents have been loaded in this section yet.'+(staff?'':' Tell your instructor.')+'</p>';return}
-      L.forEach(function(d){h+=row(d.f,d.n+' of '+d.of+'  ·  '+d.t,d.f,admin)});
-      if(staff){var of=L[L.length-1].of,miss=[];for(var i=1;i<=of;i++){if(!L.some(function(d){return d.n===i}))miss.push(i)}
+      L.forEach(function(d){h+=row(d.f,(S[0]==='PRC'?d.t:d.n+' of '+d.of+'  ·  '+d.t),d.f,admin)});
+      if(staff&&S[0]!=='PRC'){var of=L[L.length-1].of,miss=[];for(var i=1;i<=of;i++){if(!L.some(function(d){return d.n===i}))miss.push(i)}
         if(miss.length)h+='<p class="warn">Missing from this section: number '+miss.join(', ')+' of '+of+'.</p>'}});
     if(staff&&old.length){h+='<h3 style="background:#8a3226">Old files</h3><p class="muted">These files do not follow the naming rule and are not shown to trainees. Remove each one once its renamed copy is loaded.</p>';old.forEach(function(n){h+=row(n,n.replace(/_/g,' ').replace(/\.(docx|pptx|xlsx|csv|txt)$/i,''),n,admin)})}
   }
