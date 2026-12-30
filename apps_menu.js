@@ -1,6 +1,6 @@
 /* SAP Controls 360: the same "Apps" menu in every app */
 (function(){
-var L=[['My Courses','https://www.tibgrcprof.com/my-courses'],['1. Reader','https://tib-sox-tester-reader-package.vercel.app'],['2. Watch-Along','https://sox-tester-reader-package-watch-alo.vercel.app'],['3. SAP Navigation','https://sox-tester-navigation.vercel.app'],['4. Advanced Skills','https://advanced-controls-skills-watch-alon.vercel.app'],['5. Interview Simulator','https://sap-controls-interview-simulator.vercel.app']];
+var L=[['My Courses','https://www.tibgrcprof.com/my-courses'],['1. Reader','https://tib-sox-tester-reader-package.vercel.app'],['2. Watch-Along','https://sox-tester-reader-package-watch-alo.vercel.app'],['3. SAP Navigation','https://sox-tester-navigation.vercel.app'],['4. Advanced Watch-Along','https://advanced-controls-skills-watch-alon.vercel.app'],['5. Advanced Skills (practice)','https://tib-advanced-controls-skills.vercel.app'],['6. Interview Simulator','https://sap-controls-interview-simulator.vercel.app']];
 function go(){var h=document.querySelector('body>.top')||document.querySelector('header');var w=document.createElement('span');
 w.style.cssText=h?'position:relative;display:inline-block;margin-left:10px':'position:fixed;right:10px;top:10px;z-index:9999';
 var b=document.createElement('button');b.type='button';b.textContent='\u2630 Apps';b.style.cssText='font:700 14px system-ui,sans-serif;background:#fff;color:#0b3a66;border:1px solid #9bb4cc;border-radius:6px;padding:5px 10px;cursor:pointer';
